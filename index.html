@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>데이터 행정 융합 통합 대시보드</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <div class="dashboard-container">
+        
+        <header class="main-header">
+            <div class="profile-area">
+                <div class="avatar">수</div>
+                <div class="user-info">
+                    <h1>융합 데이터 행정 시스템 (A+B 혼합 모드)</h1>
+                    <p><strong>남수호 학부연구원</strong> · 한국외국어대학교 차이나데이터큐레이션전공 · 전공 데이터 연동 완료</p>
+                </div>
+            </div>
+            
+            <div class="header-status-grid">
+                <div class="status-card"><span>진행 프로젝트</span> <strong>6건</strong></div>
+                <div class="status-card font-orange"><span>D-3 임박</span> <strong>1건</strong></div>
+                <div class="status-card font-green"><span>완료율</span> <strong>92%</strong></div>
+                <div class="status-card font-purple"><span>미읽음 메일</span> <strong>24건</strong></div>
+            </div>
+
+            <div class="header-right">
+                <div class="clock-weather">
+                    <span id="current-time">2026.05.13 (수) 16:45:39</span>
+                    <span class="weather-widget">📍 서울 18°C 🌤️</span>
+                </div>
+                <div class="mode-control-btns">
+                    <button class="btn-mode active" onclick="switchDashboardMode('admin')">🛠️ 일반행정 뷰</button>
+                    <button class="btn-mode" onclick="switchDashboardMode('research')">🎓 데이터·연구 뷰</button>
+                    <button class="btn-api-setup" onclick="openApiModal()">🔑 API 설정</button>
+                </div>
+            </div>
+        </header>
+
+        <div id="view-admin-dashboard" class="dashboard-grid">
+            <div class="grid-column">
+                <section class="card item-stock-section">
+                    <h2>📦 사무 비품 관리 현황 (모나미/포스트잇)</h2>
+                    <div class="stock-bar-group">
+                        <div class="stock-row">
+                            <span class="stock-label">볼펜 (모나미 153)</span>
+                            <div class="progress-container"><div class="progress-bar bg-blue" style="width: 48%;">48% (48자루 / 100자루)</div></div>
+                        </div>
+                        <div class="stock-row">
+                            <span class="stock-label">커피믹스</span>
+                            <div class="progress-container"><div class="progress-bar bg-orange" style="width: 60%;">60% (12박스 / 20박스)</div></div>
+                        </div>
+                        <div class="stock-row">
+                            <span class="stock-label">포스트잇</span>
+                            <div class="progress-container"><div class="progress-bar bg-green" style="width: 85%;">85% (85개 / 100개)</div></div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="card mail-tagging-section">
+                    <div class="card-header">
+                        <h2>📨 메일 자동 분류 및 스마트 태깅</h2>
+                        <span class="badge bg-red">24 타임라인</span>
+                    </div>
+                    <div class="mail-tags-summary">
+                        <span class="m-tag bg-red">결재 요청 7</span>
+                        <span class="m-tag bg-orange">회신 요청 12</span>
+                        <span class="m-tag bg-blue">참조 5</span>
+                        <span class="m-tag bg-green">공지 3</span>
+                    </div>
+                    <ul class="info-list-sm">
+                        <li><span class="dot red">●</span> <strong>[결재]</strong> 본부장 Q2 보고서 검토 요청 <span class="time">10분 전</span></li>
+                        <li><span class="dot orange">●</span> <strong>[회신]</strong> S거래처 견적서 회신 요청 <span class="time">35분 전</span></li>
+                        <li><span class="dot purple">●</span> <strong>[외근]</strong> 인사팀 워크숍 참석 확인 <span class="time">1시간 전</span></li>
+                    </ul>
+                </section>
+
+                <section class="card heatmap-section">
+                    <h2>🔥 시간대별 업무 생산성 히트맵 (시간대 × 요일)</h2>
+                    <div class="heatmap-grid-container">
+                        <div class="heatmap-matrix" id="productivity-heatmap"></div>
+                    </div>
+                </section>
+            </div>
+
+            <div class="grid-column">
+                <section class="card budget-breakdown-section">
+                    <h2>📊 운영비용 집행 현황 및 예산 통계</h2>
+                    <table class="data-table-clean">
+                        <tr><td>🍗 식대·접대비</td><td><strong>982,000원</strong></td></tr>
+                        <tr><td>✈️ 교통·출장비</td><td><strong>654,500원</strong></td></tr>
+                        <tr><td>✏️ 사무용품비</td><td><strong>523,800원</strong></td></tr>
+                        <tr><td>📱 통신·구독료</td><td><strong>387,000원</strong></td></tr>
+                        <tr><td>⚙️ 기타 비용</td><td><strong>300,000원</strong></td></tr>
+                    </table>
+                </section>
+
+                <section class="card chart-kpi-section">
+                    <h2>📈 주간 업무 완료율 트렌드 (KPI 신호등)</h2>
+                    <div class="chart-container-rect">
+                        <canvas id="kpiTrendChart"></canvas>
+                    </div>
+                </section>
+
+                <section class="card calculator-section">
+                    <h2>🧮 회의 비용 실시간 계산기</h2>
+                    <div class="calc-body-form">
+                        <div class="calc-input-row">
+                            <label>참석자 수 (명)</label>
+                            <input type="number" id="calc-users" value="8" oninput="calculateMeetingCost()">
+                        </div>
+                        <div class="calc-input-row">
+                            <label>배정 시간 (분)</label>
+                            <input type="number" id="calc-time" value="90" oninput="calculateMeetingCost()">
+                        </div>
+                        <div class="calc-input-row">
+                            <label>평균 시급 (원)</label>
+                            <input type="number" id="calc-salary" value="35000" oninput="calculateMeetingCost()">
+                        </div>
+                        <div class="calc-result-box">
+                            <span>예상 회의 비용</span>
+                            <h3 id="calc-total-result">420,000원</h3>
+                        </div>
+                        <small class="alert-text-calc">⚠️ 30분 이상 회의입니다. 사전 아젠다 공유를 권장합니다.</small>
+                    </div>
+                </section>
+            </div>
+
+            <div class="grid-column">
+                <section class="card trip-schedule-section">
+                    <h2>✈️ 출장 및 일정 브리핑 카드</h2>
+                    <div class="trip-card">
+                        <div class="trip-title">🌴 제주 컨퍼런스 기안서</div>
+                        <div class="trip-meta">일정: 6/15 ~ 6/17 · 항공권 예약 필요</div>
+                        <span class="status-badge orange">기안 중</span>
+                    </div>
+                </section>
+
+                <section class="card swot-section">
+                    <h2>🤖 AI 자동 생성 SWOT 분석 패널</h2>
+                    <div class="swot-grid">
+                        <div class="swot-box s"><h5>Strength</h5><p>금주 완료율 92%, 결재 처리 평균 1.2일 감소</p></div>
+                        <div class="swot-box w"><h5>Weakness</h5><p>보고서 작성 평균 3회 수정 발생</p></div>
+                        <div class="swot-box o"><h5>Opportunity</h5><p>신규 협력사 연구 제안 2건</p></div>
+                        <div class="swot-box t"><h5>Threat</h5><p>48시간 내 미착수 업무 3건 존재</p></div>
+                    </div>
+                </section> entropy
+
+                <section class="card condition-section">
+                    <h2>⚡ 오늘의 업무 컨디션 인덱스</h2>
+                    <div class="condition-flex">
+                        <div class="circle-score">4</div>
+                        <div class="condition-desc">
+                            <strong>컨디션 양호</strong>
+                            <p>화요일 오전 집중 시간대입니다. 보고서 작성을 이 시간대에 배치하세요.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="card automation-section">
+                    <h2>⚙️ 루틴 업무 자동화 추천 모듈</h2>
+                    <div class="auto-row"><span>📊 주간 보고서 자동 집계</span><button class="btn-pill">설정</button></div>
+                    <div class="auto-row"><span>📂 메일 자동 분류 엔진</span><button class="btn-pill">설정</button></div>
+                    <div class="auto-row"><span>🛒 비품 부족 시 자동 발주</span><button class="btn-pill">설정</button></div>
+                </section>
+            </div>
+        </div>
+
+        <div id="view-research-dashboard" class="dashboard-grid" style="display:none;">
+            <div class="grid-column-2span">
+                <section class="card project-progress-card">
+                    <h2>📋 진행 중인 전공 연구 및 행정 프로젝트</h2>
+                    <div class="research-project-list">
+                        <div class="project-bar-row">
+                            <div class="proj-info-txt">국가교육위원회 AI특별위 정책 제안 <span>5월 말 마감</span></div>
+                            <div class="progress-container"><div class="progress-bar bg-blue" style="width: 75%;">75%</div></div>
+                        </div>
+                        <div class="project-bar-row">
+                            <div class="proj-info-txt">중국어교육과 KCI 메타분석 (2020-2025) <span class="font-red">D-7 임박</span></div>
+                            <div class="progress-container"><div class="progress-bar bg-green" style="width: 90%;">90%</div></div>
+                        </div>
+                        <div class="project-bar-row">
+                            <div class="proj-info-txt">K-MOOC 재직자 AI-D 집중과정 수립 <span>6월 초 마감</span></div>
+                            <div class="progress-container"><div class="progress-bar bg-orange" style="width: 55%;">55%</div></div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="card invoice-analyzer-card">
+                    <h2>💳 연구비·법인카드 사용 내역 AI 분석 컴포넌트</h2>
+                    <div class="analyzer-layout-split">
+                        <div class="upload-zone-left">
+                            <div class="file-uploader-box" onclick="simulateInvoiceUpload()">
+                                <p>📁 Invoice-HFHSZV60_genspark2.pdf (130.7KB)</p>
+                                <button class="btn-blue-sm" id="btn-analysis-trigger" onclick="event.stopPropagation(); simulateInvoiceUpload();">⚡ AI 분석 시작</button>
+                            </div>
+                        </div>
+                        
+                        <div class="analysis-result-right" id="analysis-output-view">
+                            <div class="spinner-loading" id="spinner-loading" style="display:none;">
+                                <div class="circle-spin"></div><p>AI가 영수증 내역을 정밀 정산 분석 중...</p>
+                            </div>
+                            <div id="initial-analyzer-msg" style="color: #64748b; text-align: center; padding-top: 20px;">
+                                분석 시작 버튼을 누르면 인공지능이 영수증 항목 파싱 및 세법 대조 검토를 시작합니다.
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <div class="grid-column">
+                <section class="card quick-tools-card">
+                    <h2>🔗 학술 연구 및 교육 전산 빠른 도구 (Quick Links)</h2>
+                    <div class="tools-btn-grid">
+                        <a href="https://kloctar.kr" target="_blank" class="tool-btn-link">🌐 kloctar.kr <small>AI 전자 렌더링</small></a>
+                        <a href="https://k-teacher.kr" target="_blank" class="tool-btn-link">🌐 k-teacher.kr <small>AI 교사 라우터</small></a>
+                        <a href="#" class="tool-btn-link">📘 K-AI Network <small>교육 네트워크</small></a>
+                        <a href="#" class="tool-btn-link">📺 AI Data YouTube <small>전공 데이터 채널</small></a>
+                        <a href="#" class="tool-btn-link">⚖️ 국가법령정보 <small>법령 검색엔진</small></a>
+                        <a href="#" class="tool-btn-link">🎓 KCI 학술논문 <small>한국학술지인용인덱스</small></a>
+                    </div>
+                </section>
+
+                <section class="card academic-calendar-card">
+                    <h2>📅 학사 및 연구비 정산 달력</h2>
+                    <div class="mini-calendar-wrapper">
+                        <div class="cal-grid-static">
+                            <div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div>
+                            <div>1</div><div>2</div><div>3</div><div>4</div><div>5</div><div>6</div><div>7</div>
+                            <div>8</div><div>9</div><div>10</div><div>11</div><div>12</div><div class="active-day">13</div><div>14</div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <section class="card floating-chat-section">
+            <div class="chat-header-tabs">
+                <button id="btn-tab-work" class="chat-tab-btn active" onclick="window.switchAssistant('업무AI')">💻 업무 AI</button>
+                <button id="btn-tab-law" class="chat-tab-btn" onclick="window.switchAssistant('AI변호사')">⚖️ AI 변호사 (MCP)</button>
+            </div>
+            <div class="chat-messages-container" id="chat-messages-box">
+                <div class="msg-bubble bot">안녕하세요 수호님! 연동된 전공 데이터 및 통합 행정 매칭 브리핑을 준비했습니다.</div>
+            </div>
+            <div class="chat-input-row-group">
+                <input type="text" id="floating-chat-input" placeholder="질문이나 가이드라인을 입력하세요..." onkeypress="handleChatKey(event)">
+                <button onclick="window.sendworkMsg()">전송</button>
+            </div>
+        </section>
+
+    </div>
+
+    <div class="modal-overlay" id="api-modal">
+        <div class="modal-window">
+            <div class="modal-header">
+                <h3>🔑 Anthropic Claude API 키 로컬 설정</h3>
+                <button class="close-btn" onclick="closeApiModal()">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="security-notice">
+                    <h4>🔒 브라우저 보안 저장소 규격 가이드</h4>
+                    <p>API 키는 사용자 PC 내부의 LocalStorage 영역에만 독립 세션으로 격리 보관됩니다.</p>
+                </div>
+                <div class="form-group">
+                    <label>Anthropic API Key</label>
+                    <input type="password" id="api-key-input" placeholder="sk-ant-api03-...">
+                </div>
+                <div class="modal-footer-btns">
+                    <button class="btn-test" onclick="testApiConnection()">⚡ 연결 테스트</button>
+                    <button class="btn-save" onclick="saveApiKey()">💾 저장</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="dashboard.js"></script>
+    <script src="ai-handler.js"></script>
+</body>
+</html>
